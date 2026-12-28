@@ -1,0 +1,479 @@
+{
+  "dataset": {
+    "raw_rows": 6204,
+    "raw_cols": 125,
+    "clean_rows": 6204,
+    "duplicates_removed": 0,
+    "missing_values_imputed": 0,
+    "z_score_outliers_speed": 17,
+    "iqr_outliers_speed": 21,
+    "iqr_upper_fence": 25.775,
+    "one_hot_level_cols": 9,
+    "cosine_similarity_sample_pair": -0.1278,
+    "train_val_test_split": [
+      4342,
+      931,
+      931
+    ]
+  },
+  "level_aggregation": [
+    {
+      "level_name": "Tutorial",
+      "samples": 937,
+      "avg_progress": 94.888,
+      "avg_speed": 9.967,
+      "grip_rate": 0.392,
+      "avg_action_mag": 0.847
+    },
+    {
+      "level_name": "Devils Chimney",
+      "samples": 205,
+      "avg_progress": 189.995,
+      "avg_speed": 9.779,
+      "grip_rate": 0.341,
+      "avg_action_mag": 0.83
+    },
+    {
+      "level_name": "Slide Skip",
+      "samples": 515,
+      "avg_progress": 259.977,
+      "avg_speed": 12.888,
+      "grip_rate": 0.435,
+      "avg_action_mag": 0.784
+    },
+    {
+      "level_name": "Furniture Land",
+      "samples": 584,
+      "avg_progress": 348.499,
+      "avg_speed": 10.62,
+      "grip_rate": 0.476,
+      "avg_action_mag": 0.854
+    },
+    {
+      "level_name": "Orange Hell",
+      "samples": 1056,
+      "avg_progress": 445.93,
+      "avg_speed": 11.423,
+      "grip_rate": 0.398,
+      "avg_action_mag": 0.86
+    },
+    {
+      "level_name": "Anvil",
+      "samples": 647,
+      "avg_progress": 574.845,
+      "avg_speed": 12.179,
+      "grip_rate": 0.362,
+      "avg_action_mag": 0.792
+    },
+    {
+      "level_name": "Bucket",
+      "samples": 136,
+      "avg_progress": 648.079,
+      "avg_speed": 9.876,
+      "grip_rate": 0.375,
+      "avg_action_mag": 0.972
+    },
+    {
+      "level_name": "Ice Mountain",
+      "samples": 648,
+      "avg_progress": 695.857,
+      "avg_speed": 8.677,
+      "grip_rate": 0.377,
+      "avg_action_mag": 0.866
+    },
+    {
+      "level_name": "Radio Tower",
+      "samples": 112,
+      "avg_progress": 746.613,
+      "avg_speed": 13.363,
+      "grip_rate": 0.384,
+      "avg_action_mag": 0.909
+    },
+    {
+      "level_name": "Space",
+      "samples": 1364,
+      "avg_progress": 826.239,
+      "avg_speed": 6.461,
+      "grip_rate": 0.025,
+      "avg_action_mag": 0.345
+    }
+  ],
+  "regression": {
+    "Simple Linear (cursor_dist)": {
+      "MAE": 0.2501,
+      "MSE": 0.0932,
+      "RMSE": 0.3053,
+      "R2": 0.2199,
+      "Adj_R2": 0.2192
+    },
+    "Multiple Linear (19 features)": {
+      "MAE": 0.163,
+      "MSE": 0.0448,
+      "RMSE": 0.2117,
+      "R2": 0.625,
+      "Adj_R2": 0.6191
+    },
+    "Polynomial (deg=1, 1D)": {
+      "MAE": 0.2501,
+      "MSE": 0.0932,
+      "RMSE": 0.3053,
+      "R2": 0.2199,
+      "Adj_R2": 0.2192
+    },
+    "Polynomial (deg=2, 1D)": {
+      "MAE": 0.2334,
+      "MSE": 0.0848,
+      "RMSE": 0.2912,
+      "R2": 0.2903,
+      "Adj_R2": 0.2891
+    },
+    "Polynomial (deg=3, 1D)": {
+      "MAE": 0.2315,
+      "MSE": 0.0836,
+      "RMSE": 0.2891,
+      "R2": 0.3005,
+      "Adj_R2": 0.2988
+    }
+  },
+  "knn_k_tuning": {
+    "3": 0.9173,
+    "5": 0.9076,
+    "7": 0.9023,
+    "11": 0.8904
+  },
+  "rf_tree_tuning": {
+    "30": 0.9313,
+    "60": 0.9313,
+    "120": 0.9356
+  },
+  "binary_classification": {
+    "Logistic Regression": {
+      "Accuracy": 0.8861,
+      "Precision": 0.8058,
+      "Recall": 0.8441,
+      "F1": 0.8245,
+      "ROC_AUC": 0.9458,
+      "Fit_sec": 0.095,
+      "Confusion_Matrix": [
+        [
+          576,
+          60
+        ],
+        [
+          46,
+          249
+        ]
+      ]
+    },
+    "KNN (K=3)": {
+      "Accuracy": 0.9227,
+      "Precision": 0.8608,
+      "Recall": 0.9017,
+      "F1": 0.8808,
+      "ROC_AUC": 0.9589,
+      "Fit_sec": 0.001,
+      "Confusion_Matrix": [
+        [
+          593,
+          43
+        ],
+        [
+          29,
+          266
+        ]
+      ]
+    },
+    "Decision Tree (Entropy)": {
+      "Accuracy": 0.9087,
+      "Precision": 0.8431,
+      "Recall": 0.8746,
+      "F1": 0.8586,
+      "ROC_AUC": 0.9003,
+      "Fit_sec": 0.284,
+      "Confusion_Matrix": [
+        [
+          588,
+          48
+        ],
+        [
+          37,
+          258
+        ]
+      ]
+    },
+    "Decision Tree (Gini)": {
+      "Accuracy": 0.9023,
+      "Precision": 0.8377,
+      "Recall": 0.8576,
+      "F1": 0.8476,
+      "ROC_AUC": 0.8473,
+      "Fit_sec": 0.21,
+      "Confusion_Matrix": [
+        [
+          587,
+          49
+        ],
+        [
+          42,
+          253
+        ]
+      ]
+    },
+    "Random Forest (120 trees)": {
+      "Accuracy": 0.9388,
+      "Precision": 0.8993,
+      "Recall": 0.9085,
+      "F1": 0.9039,
+      "ROC_AUC": 0.9853,
+      "Fit_sec": 0.565,
+      "Confusion_Matrix": [
+        [
+          606,
+          30
+        ],
+        [
+          27,
+          268
+        ]
+      ]
+    },
+    "SVM (Linear)": {
+      "Accuracy": 0.8851,
+      "Precision": 0.8013,
+      "Recall": 0.8475,
+      "F1": 0.8237,
+      "ROC_AUC": 0.944,
+      "Fit_sec": 3.681,
+      "Confusion_Matrix": [
+        [
+          574,
+          62
+        ],
+        [
+          45,
+          250
+        ]
+      ]
+    },
+    "SVM (RBF)": {
+      "Accuracy": 0.942,
+      "Precision": 0.8951,
+      "Recall": 0.9254,
+      "F1": 0.91,
+      "ROC_AUC": 0.9803,
+      "Fit_sec": 1.686,
+      "Confusion_Matrix": [
+        [
+          604,
+          32
+        ],
+        [
+          22,
+          273
+        ]
+      ]
+    },
+    "Naive Bayes (Gaussian)": {
+      "Accuracy": 0.7938,
+      "Precision": 0.62,
+      "Recall": 0.9017,
+      "F1": 0.7348,
+      "ROC_AUC": 0.8684,
+      "Fit_sec": 0.003,
+      "Confusion_Matrix": [
+        [
+          473,
+          163
+        ],
+        [
+          29,
+          266
+        ]
+      ]
+    },
+    "Naive Bayes (Multinomial)": {
+      "Accuracy": 0.8045,
+      "Precision": 0.6865,
+      "Recall": 0.7051,
+      "F1": 0.6957,
+      "ROC_AUC": 0.8653,
+      "Fit_sec": 0.003,
+      "Confusion_Matrix": [
+        [
+          541,
+          95
+        ],
+        [
+          87,
+          208
+        ]
+      ]
+    },
+    "Naive Bayes (Bernoulli)": {
+      "Accuracy": 0.7465,
+      "Precision": 0.7252,
+      "Recall": 0.322,
+      "F1": 0.446,
+      "ROC_AUC": 0.6894,
+      "Fit_sec": 0.005,
+      "Confusion_Matrix": [
+        [
+          600,
+          36
+        ],
+        [
+          200,
+          95
+        ]
+      ]
+    },
+    "AdaBoost": {
+      "Accuracy": 0.9227,
+      "Precision": 0.8858,
+      "Recall": 0.8678,
+      "F1": 0.8767,
+      "ROC_AUC": 0.9713,
+      "Fit_sec": 1.697,
+      "Confusion_Matrix": [
+        [
+          603,
+          33
+        ],
+        [
+          39,
+          256
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "Accuracy": 0.9377,
+      "Precision": 0.9129,
+      "Recall": 0.8881,
+      "F1": 0.9003,
+      "ROC_AUC": 0.9861,
+      "Fit_sec": 6.516,
+      "Confusion_Matrix": [
+        [
+          611,
+          25
+        ],
+        [
+          33,
+          262
+        ]
+      ]
+    },
+    "XGBoost": {
+      "Accuracy": 0.9527,
+      "Precision": 0.9169,
+      "Recall": 0.9356,
+      "F1": 0.9262,
+      "ROC_AUC": 0.9883,
+      "Fit_sec": 1.836,
+      "Confusion_Matrix": [
+        [
+          611,
+          25
+        ],
+        [
+          19,
+          276
+        ]
+      ]
+    }
+  },
+  "best_binary_model": "XGBoost",
+  "cross_validation": {
+    "Logistic Regression": {
+      "Stratified5Fold_Mean": 0.883,
+      "Stratified5Fold_Std": 0.0114,
+      "KFold5_Mean": 0.8817
+    },
+    "Random Forest": {
+      "Stratified5Fold_Mean": 0.9425,
+      "Stratified5Fold_Std": 0.004,
+      "KFold5_Mean": 0.941
+    },
+    "KNN": {
+      "Stratified5Fold_Mean": 0.911,
+      "Stratified5Fold_Std": 0.0125,
+      "KFold5_Mean": 0.9163
+    },
+    "XGBoost": {
+      "Stratified5Fold_Mean": 0.9477,
+      "Stratified5Fold_Std": 0.0066,
+      "KFold5_Mean": 0.9537
+    }
+  },
+  "multiclass_classification": {
+    "Logistic Regression (Multiclass)": {
+      "Accuracy": 0.8182,
+      "Macro_F1": 0.5042,
+      "Weighted_F1": 0.8007
+    },
+    "Random Forest (Multiclass)": {
+      "Accuracy": 0.9014,
+      "Macro_F1": 0.7716,
+      "Weighted_F1": 0.8978
+    },
+    "XGBoost (Multiclass)": {
+      "Accuracy": 0.8975,
+      "Macro_F1": 0.7742,
+      "Weighted_F1": 0.8964
+    }
+  },
+  "clustering": {
+    "k_range": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "inertias": [
+      593.24,
+      384.47,
+      316.38,
+      278.02,
+      254.14,
+      234.07,
+      221.27
+    ],
+    "silhouettes": [
+      0.4106,
+      0.3865,
+      0.3961,
+      0.2862,
+      0.253,
+      0.253,
+      0.2538
+    ],
+    "best_k": 2,
+    "davies_bouldin": 1.1286,
+    "calinski_harabasz": 1108.5
+  },
+  "pca": {
+    "Original_Features": 64,
+    "Components_95pct_Var": 29,
+    "Var_Explained_2PC": 0.3895,
+    "LogReg_Acc_Full": 0.8861,
+    "LogReg_Acc_PCA95": 0.8776,
+    "LogReg_Acc_PCA2": 0.7197
+  },
+  "fuzzy": {
+    "label_counts": {
+      "Medium": 4291,
+      "Low": 1561,
+      "High": 352
+    },
+    "mean_risk": 44.13,
+    "rules_count": 27
+  },
+  "saved_models": {
+    "pickle": "C:\\Users\\abdul\\Desktop\\Getting.Over.It.with.Bennett.Foddy.v1.7\\getting-over-it-rl\\ml_analysis\\models\\best_classifier.pkl",
+    "joblib": "C:\\Users\\abdul\\Desktop\\Getting.Over.It.with.Bennett.Foddy.v1.7\\getting-over-it-rl\\ml_analysis\\models\\best_classifier.joblib"
+  },
+  "runtime_seconds": 50.21
+}

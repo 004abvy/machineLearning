@@ -59,7 +59,7 @@ class GoiEnv(gym.Env):
     def __init__(self, game_dir=None, port=None, k=4, n_rays=32, ray_length=15.0, time_penalty=0.001, stall_steps=None,
                  stall_ends=True, snake_ends=False, action_cost=0.0, mouse=MOUSE, recovery=0.0, regress=0.0, air_bonus=0.0, speed_bonus=0.0,
                  render_mode=None, realtime=True, width=640, height=360, game_args=(), headless=None, head_rays=0, head_length=4.0, props=True,
-                 record_reset=None, held_records=False):
+                 record_reset=None, held_records=False, head_air_penalty=0.0):
         """Launches the game from game_dir on a free port, or with game_dir=None connects to one already running on
         `port` (default 5555).
 
@@ -93,6 +93,7 @@ class GoiEnv(gym.Env):
         self.mouse = mouse
         self.weights = dict(recovery=recovery, regress=regress, air_bonus=air_bonus, speed_bonus=speed_bonus)
         self.held_records = held_records
+        self.head_air_penalty = head_air_penalty
         self._config = config = dict(k=k, n_rays=n_rays, ray_length=ray_length, render=render_mode is not None,
                                      width=width, height=height, head_rays=head_rays, head_length=head_length,
                                      props=props)
@@ -128,8 +129,9 @@ class GoiEnv(gym.Env):
         if held:  # the record held (always kept: successes count it, not mid-air peaks, which fall back)
             self.held_best = max(self.held_best, raw[PROGRESS])
         self.air = 0 if held else self.air + 1
+        air_cost = self.head_air_penalty * (1.0 - float(raw[HEAD_CONTACT])) if raw[PROGRESS] <= best else 0.0
         reward = (progress_reward(self._progress, raw[PROGRESS], best, 1.0 - raw[POT_CONTACT], **self.weights)
-                  - self.time_penalty - self.action_cost * float(np.mean(a * a)))
+                  - self.time_penalty - air_cost - self.action_cost * float(np.mean(a * a)))
         self._progress = raw[PROGRESS]
         self.best_progress = max(self.best_progress, raw[PROGRESS])
         if self.record_reset is not None and self.best_progress - raw[PROGRESS] > self.record_reset:

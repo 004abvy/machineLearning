@@ -33,3 +33,6 @@ explicit = true
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.pyrefly]
+search_path = [".", "scripts"]

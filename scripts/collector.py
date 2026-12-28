@@ -21,6 +21,8 @@ from stable_baselines3.common.utils import configure_logger, safe_mean
 from stable_baselines3.common.vec_env import VecEnv
 from stable_baselines3.common.vec_env.base_vec_env import CloudpickleWrapper
 
+from levels import AdaptiveController, CurriculumTracker, level_for, summarize_levels, summarize_real_levels, write_live_status
+
 
 class Spaces(VecEnv):
     """A VecEnv with spaces only, so PPO and VecNormalize can be built in a process that runs no game."""
@@ -96,12 +98,21 @@ def _worker(conn, env_fn):
     obs, _ = env.reset()
     ret = ep_reward = 0.0
     ep_length, start = 0, True
+    cur_level = None
     try:
         while True:
             msg = conn.recv()
             if msg is None:
                 break
-            weights, (mean, var, clip_obs, eps), (ret_var, clip_reward, norm_reward), gamma, n, sde_freq = msg
+            weights, (mean, var, clip_obs, eps), (ret_var, clip_reward, norm_reward), gamma, n, sde_freq, level_range = msg
+            if level_range != cur_level:
+                cur_level = level_range
+                e = env
+                while e is not None:
+                    if hasattr(e, "set_level"):
+                        e.set_level(level_range)
+                        break
+                    e = getattr(e, "env", None)
             policy.load_state_dict(weights)
 
             def norm(o):
@@ -147,7 +158,7 @@ def _worker(conn, env_fn):
                 start = terminated or truncated
                 if start:
                     episodes.append(dict(r=ep_reward, l=ep_length, **{k: info[k] for k in
-                                                                       ("best_progress", "from_bottom", "rewinds")
+                                                                       ("best_progress", "from_bottom", "rewinds", "lvl_splits", "start_p")
                                                                        if k in info}))
                     ret = ep_reward = 0.0
                     ep_length = 0
@@ -181,7 +192,9 @@ class Collector:
             self.procs.append(p)
         self.observation_space, self.action_space = [c.recv() for c in self.conns][0]
 
-    def learn(self, model, norm, steps, save_every, checkpoints, save, reset_num_timesteps, overlap=False):
+    def learn(self, model, norm, steps, save_every, checkpoints, save, reset_num_timesteps, overlap=False,
+              min_log_std=None, curriculum: CurriculumTracker | None = None, stop_at=None, k=4,
+              run_dir=None, auto_adapt=False, min_std=None):
         """PPO.learn with this collection: `steps` more environment steps; save(path) writes a checkpoint (model and
         normalization) every `save_every` steps.
 
@@ -199,7 +212,7 @@ class Collector:
             model.num_timesteps = 0
         total, start_steps, start_time = model.num_timesteps + steps, model.num_timesteps, time.time()
         model.set_logger(configure_logger(model.verbose, model.tensorboard_log, "tb", reset_num_timesteps))
-        n, record, episodes = model.n_steps, -np.inf, []
+        n, record, bottom_record, saved_record, episodes = model.n_steps, -np.inf, -np.inf, -np.inf, []
         next_save = (model.num_timesteps // save_every + 1) * save_every
         buf = model.rollout_buffer
         def play():  # the games start a rollout with the current network and normalization
@@ -207,12 +220,17 @@ class Collector:
             stats = (norm.obs_rms.mean, norm.obs_rms.var, norm.clip_obs, norm.epsilon) if norm.norm_obs else \
                 (0.0, 1.0 - norm.epsilon, np.inf, norm.epsilon)
             msg = (weights, stats, (norm.ret_rms.var, norm.clip_reward, norm.norm_reward), model.gamma, n,
-                   model.sde_sample_freq)
+                   model.sde_sample_freq, curriculum.target_range if curriculum else None)
             for c in self.conns:
                 c.send(msg)
 
+        adapter = AdaptiveController(model) if auto_adapt else None
+        stop_file = os.path.join(run_dir, "stop.flag") if run_dir else None
         playing = False
         while model.num_timesteps < total:
+            if stop_file and os.path.exists(stop_file):
+                print("[Stop] Gracefully stopping training on request.", flush=True)
+                break
             t0 = time.perf_counter()
             if not playing:
                 play()
@@ -240,19 +258,48 @@ class Collector:
                         torch.as_tensor(buf.observations.reshape(-1, buf.observations.shape[-1])),
                         torch.as_tensor(buf.actions.reshape(-1, buf.actions.shape[-1])))
                 buf.log_probs[:] = log_prob.numpy().reshape(buf.log_probs.shape)
+            if adapter:
+                adapter.before_train(model)
             model.train()
+            if min_log_std is not None and hasattr(policy, "log_std"):
+                with torch.no_grad():
+                    policy.log_std.clamp_(min=min_log_std)
             t_train = time.perf_counter() - t0
-            episodes = (episodes + [e for part in eps for e in part])[-100:]
-            for e in (e for part in eps for e in part):
+            new_eps = [e for part in eps for e in part]
+            episodes = (episodes + new_eps)[-100:]
+            for e in new_eps:
                 record = max(record, e.get("best_progress", -np.inf))
+            if adapter:
+                adapter.after_train(model, record, min_std)
+            if curriculum:
+                curriculum.update(new_eps)
             log = model.logger
+            bmean = None
             if episodes:
+                mean_len = float(safe_mean([e["l"] for e in episodes]))
                 log.record("rollout/ep_rew_mean", safe_mean([e["r"] for e in episodes]))
-                log.record("rollout/ep_len_mean", safe_mean([e["l"] for e in episodes]))
+                log.record("rollout/ep_len_mean", mean_len)
+                log.record("rollout/ep_time_s", round(mean_len * k / 120.0, 2))
                 log.record("rollout/best_progress_record", record)
                 real = [e["best_progress"] for e in episodes if e.get("from_bottom", 1) and not e.get("rewinds", 0)]
                 if real:
-                    log.record("rollout/best_progress_mean", safe_mean(real))
+                    bmean = float(safe_mean(real))
+                    bottom_record = max(bottom_record, *real)
+                    log.record("rollout/best_progress_mean", bmean)
+                    log.record("rollout/bottom_mean", bmean)
+                    log.record("rollout/bottom_record", bottom_record)
+                saved = [e["best_progress"] for e in episodes if not e.get("from_bottom", 1)]
+                if saved:
+                    saved_record = max(saved_record, *saved)
+                    log.record("rollout/saved_mean", safe_mean(saved))
+                    log.record("rollout/saved_record", saved_record)
+            if curriculum:
+                log.record("rollout/level", curriculum.idx + 1)
+            elif record > -np.inf:
+                log.record("rollout/level", level_for(record)[0])
+            lvl_line, lvl_stats = summarize_levels(episodes, k, log) if episodes else ("", {})
+            real_lvl_stats = summarize_real_levels(episodes, k) if episodes else {}
+            approx_kl = float(log.name_to_value.get("train/approx_kl", 0.0))
             log.record("time/fps", int((model.num_timesteps - start_steps) / (time.time() - start_time)))
             # where an update's time goes: waiting for the rollouts (the slowest game sets it), PPO's update (the games
             # idle meanwhile), and per worker the game's steps and resets vs the policy's forward passes
@@ -262,9 +309,39 @@ class Collector:
             log.record("time/worker_policy_s", float(np.mean([w[1] for w in worker_times])))
             log.record("time/total_timesteps", model.num_timesteps)
             log.dump(model.num_timesteps)
+            if curriculum:
+                print(curriculum.status_line(bmean, record), flush=True)
+            elif record > -1e9 and record > -np.inf:
+                rlvl, rname = level_for(record)
+                btxt = f" | Bottom mean: {bmean:.1f}m (Lv{level_for(bmean)[0]} {level_for(bmean)[1]})" if bmean is not None else ""
+                gtxt = ""
+                if stop_at is not None and episodes:
+                    hits = sum(1 for e in episodes if e.get("best_progress", 0.0) >= stop_at)
+                    gtxt = f" | Goal >= {stop_at:.0f}m: {hits}/{len(episodes)} ({100 * hits // len(episodes)}%)"
+                print(f"[Progress] Record: {record:.1f}m (Level {rlvl}: {rname}){btxt}{gtxt}", flush=True)
+            if lvl_line:
+                print(lvl_line, flush=True)
+            if run_dir:
+                cur_std = float(torch.exp(policy.log_std.detach().mean()).item()) if hasattr(policy, "log_std") else None
+                saved_mean = float(safe_mean(saved)) if (episodes and saved) else None
+                write_live_status(run_dir, {
+                    "steps": int(model.num_timesteps),
+                    "record": None if record < -1e8 else round(float(record), 2),
+                    "bottom_mean": round(float(bmean), 2) if bmean is not None else None,
+                    "bottom_record": None if bottom_record < -1e8 else round(float(bottom_record), 2),
+                    "saved_mean": round(float(saved_mean), 2) if saved_mean is not None else None,
+                    "saved_record": None if saved_record < -1e8 else round(float(saved_record), 2),
+                    "std": round(cur_std, 4) if cur_std is not None else None,
+                    "approx_kl": round(approx_kl, 5),
+                    "level_stats": {str(k_l): v_l for k_l, v_l in lvl_stats.items()},
+                    "real_level_stats": {str(k_l): v_l for k_l, v_l in real_lvl_stats.items()},
+                })
             if model.num_timesteps >= next_save:
                 save(os.path.join(checkpoints, f"ppo_{model.num_timesteps}_steps.zip"))
                 next_save += save_every
+            if stop_file and os.path.exists(stop_file):
+                print("[Stop] Gracefully stopping training on request.", flush=True)
+                break
 
     def close(self):
         for c in self.conns:

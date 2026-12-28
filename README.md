@@ -28,6 +28,39 @@ and any moment can be saved and loaded.
 - .NET SDK 6 or newer.
 - [uv](https://docs.astral.sh/uv/) and Python 3.10+.
 
+## Install and run (Windows)
+
+Install uv and Python if needed, then clone the repository and install its Python dependencies:
+
+```powershell
+winget install --id astral-sh.uv -e
+uv python install 3.12
+git clone https://github.com/miwate/getting-over-it-rl.git
+Set-Location getting-over-it-rl
+uv sync
+```
+
+Install BepInEx into your Steam game folder, then create `plugin\GameDir.props` with the full path to that folder:
+
+```xml
+<Project><PropertyGroup><GameDir>C:\Program Files (x86)\Steam\steamapps\common\Getting Over It</GameDir></PropertyGroup></Project>
+```
+
+Build the plugin and run the smoke test (replace the example path if Steam installed the game elsewhere):
+
+```powershell
+dotnet build plugin -c Release
+uv run python -m goi_env.client --game-dir "C:\Program Files (x86)\Steam\steamapps\common\Getting Over It"
+```
+
+To install the optional PPO training dependencies instead, run `uv sync --extra train`, then start a training run with:
+
+```powershell
+uv run python scripts/train.py --name my-run
+```
+
+Use your own legally installed Steam copy. Do not upload the game installation, game DLLs/assets, BepInEx binaries, save backups, or training outputs to this repository.
+
 ## Setup
 
 1. Back up your save, which the game keeps in the registry. Close the game and run

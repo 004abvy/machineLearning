@@ -10,9 +10,30 @@ runs/
 *.mp4
 plugin/GameDir.props
 
+# Local game files, logs, and machine-specific backups
+*.exe
+*.dll
+*.pdb
+*.assets
+*.resS
+*.resource
+*.log
+*.reg
+GettingOverIt_Data/
+BepInEx/
+MonoBleedingEdge/
+Redist/
+_Redist/
+
+# Local credentials
+.env
+.env.*
+!.env.example
+
 # Markdown docs stay local for now, except the showcase README
 *.md
 !README.md
+!ml_analysis/README.md
 
 # Hugging Face upload folder (models and video, built from runs/)
 goi-rl/

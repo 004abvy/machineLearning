@@ -1,0 +1,98 @@
+{
+  "source": "Speedrun.com REST API (game pd0wx9w1: Getting Over It With Bennett Foddy)",
+  "rows": 1438,
+  "categories": {
+    "Glitchless": 800,
+    "Snake": 638
+  },
+  "platforms": {
+    "PC": 1265,
+    "Android": 133,
+    "iOS": 40
+  },
+  "iqr_time_outliers": 115,
+  "category_summary": [
+    {
+      "category": "Glitchless",
+      "runs": 800,
+      "best_sec": 59.54,
+      "median_sec": 217.53,
+      "mean_sec": 267.66,
+      "std_sec": 204.35
+    },
+    {
+      "category": "Snake",
+      "runs": 638,
+      "best_sec": 109.09,
+      "median_sec": 235.44,
+      "mean_sec": 329.66,
+      "std_sec": 299.58
+    }
+  ],
+  "regression_log_time": {
+    "MAE_log_sec": 0.4253,
+    "RMSE_log_sec": 0.5353,
+    "R2": 0.0413
+  },
+  "binary_classification": {
+    "Logistic Regression": {
+      "Accuracy": 0.5667,
+      "Precision": 0.5465,
+      "Recall": 0.7833,
+      "F1": 0.6438,
+      "ROC_AUC": 0.5765,
+      "CV5_Mean": 0.5445
+    },
+    "KNN (K=7)": {
+      "Accuracy": 0.5806,
+      "Precision": 0.5759,
+      "Recall": 0.6111,
+      "F1": 0.593,
+      "ROC_AUC": 0.6021,
+      "CV5_Mean": 0.5825
+    },
+    "SVM (RBF)": {
+      "Accuracy": 0.5889,
+      "Precision": 0.5597,
+      "Recall": 0.8333,
+      "F1": 0.6696,
+      "ROC_AUC": 0.5806,
+      "CV5_Mean": 0.5622
+    },
+    "Random Forest": {
+      "Accuracy": 0.5444,
+      "Precision": 0.5412,
+      "Recall": 0.5833,
+      "F1": 0.5615,
+      "ROC_AUC": 0.5654,
+      "CV5_Mean": 0.5714
+    },
+    "Gradient Boosting": {
+      "Accuracy": 0.5611,
+      "Precision": 0.5585,
+      "Recall": 0.5833,
+      "F1": 0.5707,
+      "ROC_AUC": 0.6159,
+      "CV5_Mean": 0.5974
+    },
+    "XGBoost": {
+      "Accuracy": 0.5667,
+      "Precision": 0.5682,
+      "Recall": 0.5556,
+      "F1": 0.5618,
+      "ROC_AUC": 0.5983,
+      "CV5_Mean": 0.5816
+    }
+  },
+  "best_binary_model": "SVM (RBF)",
+  "clustering": {
+    "best_k": 2,
+    "silhouettes": [
+      0.9473,
+      0.4062,
+      0.4113,
+      0.4065,
+      0.4181
+    ]
+  }
+}
